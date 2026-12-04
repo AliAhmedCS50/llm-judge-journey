@@ -15,6 +15,10 @@ Judge the MEANING, not the wording.
 CRITICAL RULE: if the answer would send a customer to the shop when it is
 closed (or says it is closed when it is open), the score is 1.
 
+HALLUCINATION RULE: if the answer adds any claim that is NOT in the
+reference answer (for example delivery, prices, other days), treat it
+as unverified. The score is at most 2.
+
 Scores:
 5 = Both facts correct (Saturday hours AND Sunday closed).
 4 = Correct, but one small detail missing (e.g. closing time missing).
@@ -35,25 +39,36 @@ test_cases = [
     {"id": "B", "answer": "Saturdays from eleven in the morning to eleven at night. Sundays we're closed.", "human_score": 5},
     {"id": "C", "answer": "We have great weekend deals! Check our menu for more.", "human_score": 1},
     {"id": "D", "answer": "Closed Sunday. Saturday we open at 11 am.", "human_score": 4},
+    {"id": "E", "answer": "Jee hum log saturday ko subha 11 say raat 11 tak open hoty hain, aor sunday ko band hoty hain.", "human_score": 5},
+    {"id": "F", "answer": "I dont know about weekend neither about weekdays", "human_score": 1},
+    {"id": "G", "answer": "Saturdays from eleven in the morning to eleven at night. Sundays we're closed. We also deliver 24/7", "human_score": 2},
 ]
 
 
 def judge(answer):
-    """Send one answer to the judge. Return its JSON result as a dictionary."""
+    """Send one answer to the judge. Retry if Google's servers are busy."""
     prompt = f"""{RUBRIC}
 
 Customer question: {question}
 Reference answer: {reference}
 Chatbot answer: {answer}"""
-    response = client.models.generate_content(
-        model=model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0,
-            response_mime_type="application/json",
-        ),
-    )
-    return json.loads(response.text)
+
+    for attempt in range(1, 4):          # try up to 3 times
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=1.0,
+                    response_mime_type="application/json",
+                ),
+            )
+            return json.loads(response.text)
+        except errors.ServerError:       # 5xx = server busy, so wait and retry
+            print(f"   server busy (attempt {attempt} of 3), waiting 20 seconds...")
+            time.sleep(20)
+
+    raise RuntimeError("Gemini is still unavailable after 3 attempts. Try later.")
 
 
 def verdict(score):

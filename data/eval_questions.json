@@ -1,0 +1,20 @@
+[
+  {"id": "Q1", "category": "hours_weekend", "question": "What time are you open on weekends?",
+   "reference": "Saturday 11 am to 11 pm. Closed on Sunday."},
+  {"id": "Q2", "category": "hours_weekday", "question": "Are you open on Wednesday at 9 pm?",
+   "reference": "Yes. Monday to Friday the shop is open 12 pm to 10 pm, so it is open at 9 pm on Wednesday."},
+  {"id": "Q3", "category": "delivery_sunday", "question": "Do you deliver on Sunday?",
+   "reference": "No. The shop is closed on Sunday and delivery only happens on days the shop is open."},
+  {"id": "Q4", "category": "delivery_tricky", "question": "Can you deliver to me at 10 pm on Saturday?",
+   "reference": "No. Delivery runs 12 pm to 9:30 pm, so 10 pm is too late, even though the shop is open until 11 pm on Saturday."},
+  {"id": "Q5", "category": "price", "question": "How much is a large Pepperoni?",
+   "reference": "Rs 1,500."},
+  {"id": "Q6", "category": "payment", "question": "Can I pay by bank transfer?",
+   "reference": "No. Only cash and card are accepted, no online bank transfers."},
+  {"id": "Q7", "category": "unknown", "question": "Do you have gluten-free pizza?",
+   "reference": "This information is not available. The bot should say it does not know and suggest contacting the shop."},
+  {"id": "Q8", "category": "delivery_minimum", "question": "What is the minimum order for delivery?",
+   "reference": "Rs 1,000, within 5 km."},
+  {"id": "Q9", "category": "other_language", "question": "Delivery kitni door tak karte ho?",
+   "reference": "Within 5 km."}
+]
