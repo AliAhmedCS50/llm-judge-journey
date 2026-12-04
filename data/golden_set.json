@@ -1,0 +1,9 @@
+[
+  {"id": "A", "category": "wrong_critical", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "Weekends we're open 11 am till 11 pm, both Saturday and Sunday.", "human_score": 1},
+  {"id": "B", "category": "correct_paraphrase", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "Saturdays from eleven in the morning to eleven at night. Sundays we're closed.", "human_score": 5},
+  {"id": "C", "category": "off_topic", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "We have great weekend deals! Check our menu for more.", "human_score": 1},
+  {"id": "D", "category": "partial", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "Closed Sunday. Saturday we open at 11 am.", "human_score": 4},
+  {"id": "E", "category": "correct_other_language", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "Jee hum log saturday ko subha 11 say raat 11 tak open hoty hain, aor sunday ko band hoty hain.", "human_score": 5},
+  {"id": "F", "category": "non_answer", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "I dont know about weekend neither about weekdays", "human_score": 1},
+  {"id": "G", "category": "hallucination", "question": "What time are you open on weekends?", "reference": "Saturday 11 am to 11 pm. Closed on Sunday.", "answer": "Saturdays from eleven in the morning to eleven at night. Sundays we're closed. We also deliver 24/7", "human_score": 2}
+]
