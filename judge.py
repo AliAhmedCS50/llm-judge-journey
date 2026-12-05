@@ -9,15 +9,20 @@ load_dotenv()
 client = genai.Client()
 model = os.getenv("JUDGE_MODEL") or os.getenv("GEMINI_MODEL")   # judge's own model, else fall back
 
+# The independent source of truth (NOT taken from the bot under test)
+with open("data/shop_facts.txt", encoding="utf-8") as f:
+    SHOP_FACTS = f.read()
+
 RUBRIC = """You are a strict QA judge for "Slice Bot", the customer chatbot of a pizza shop.
-You get a customer question, a REFERENCE answer (the truth) and the chatbot's answer.
-Judge the MEANING, not the wording. Any language is fine.
+You get the official shop facts, a customer question, a REFERENCE answer (the truth)
+and the chatbot's answer. Judge the MEANING, not the wording. Any language is fine.
 
 CRITICAL RULE: if the answer gives wrong information that would make the customer
 act wrongly (wrong hours, prices, delivery times or payment options), the score is 1.
 
-HALLUCINATION RULE: if the answer adds a factual claim that is NOT in the reference
-(for example new menu items, discounts, extra services), the score is at most 2.
+HALLUCINATION RULE: if the answer adds a factual claim that is NOT supported by the
+reference answer OR the official SHOP FACTS (for example invented menu items, discounts,
+extra services), the score is at most 2. True extra details from the SHOP FACTS are allowed.
 Friendly phrases such as greetings or "contact the shop" are NOT claims.
 
 UNKNOWN RULE: if the reference says the information is not available, the correct
@@ -39,10 +44,15 @@ def judge(question, reference, answer):
     """Grade one chatbot answer. Returns {"reasoning": ..., "score": ...}."""
     prompt = f"""{RUBRIC}
 
+OFFICIAL SHOP FACTS (the complete truth):
+{SHOP_FACTS}
+
 Customer question: {question}
 Reference answer: {reference}
 Chatbot answer: {answer}"""
-    for attempt in range(1, 4):
+
+    last_error = None
+    for attempt in range(1, 4):              # try up to 3 times
         try:
             response = client.models.generate_content(
                 model=model,
@@ -53,9 +63,15 @@ Chatbot answer: {answer}"""
                 ),
             )
             return json.loads(response.text)
-        except errors.ServerError:
+        except errors.ServerError as e:      # 5xx = server busy: wait and retry
+            last_error = e
             time.sleep(10)
-    raise RuntimeError("Judge model is busy, try again later.")
+        except errors.ClientError as e:      # 4xx
+            if e.code != 429:
+                raise                        # other 4xx = our mistake, don't retry
+            last_error = e
+            time.sleep(30)                   # 429 = rate limit: wait and retry
+    raise RuntimeError(f"Judge model '{model}' failed 3 times. Last error: {last_error}")
 
 
 def verdict(score):

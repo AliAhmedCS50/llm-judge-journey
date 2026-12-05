@@ -8,7 +8,7 @@ from judge import judge, verdict, model as judge_model
 st.set_page_config(page_title="Slice Bot QA - LLM Judge", page_icon="🧑‍⚖️", layout="wide")
 st.title("🧑‍⚖️ Slice Bot QA Dashboard")
 st.caption(f"App under test: Slice Bot ({bot_model})  •  Judge: {judge_model}")
-
+bot_version = st.sidebar.radio("Bot version under test", ["v1", "v2"])
 
 def load_json(path):
     with open(path, encoding="utf-8") as f:
@@ -32,7 +32,7 @@ with tab_live:
                 answer = manual_answer
             else:
                 with st.spinner("Slice Bot is answering..."):
-                    answer = ask_bot(question)
+                        answer = ask_bot(question, bot_version)
             with st.spinner("Judge is grading..."):
                 result = judge(question, reference, answer)
         except RuntimeError as e:
@@ -60,7 +60,7 @@ with tab_eval:
         progress = st.progress(0.0)
         for i, case in enumerate(cases, start=1):
             try:
-                answer = ask_bot(case["question"])
+                answer = ask_bot(case["question"], bot_version)
                 result = judge(case["question"], case["reference"], answer)
                 score, v, reasoning = result["score"], verdict(result["score"]), result["reasoning"]
             except RuntimeError as e:
