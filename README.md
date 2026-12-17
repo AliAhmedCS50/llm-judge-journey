@@ -65,11 +65,12 @@ v2 simulates a risky prompt change ("be more sales-friendly, avoid saying no") t
 | **Decision** | Keep | **Release blocked** |
 
 ### Judge calibration (golden set, 7 cases)
-- Agreement with human scores: **6/7 (86%)**
+- Agreement with human scores: **7/7 (100%)**
 - False passes (judge passed a bad answer): **0**
-- False fails: **1** (see known issues)
+- False fails: **0**
 
-Calibration was measured before the judge was given the shop facts; it should be re-run for the current judge version.
+Measured on the current judge (rubric + shop facts). With the earlier judge version the result was 6/7,
+because borderline case D scored 3 instead of 4.
 
 ## What was learned
 - A **clear rubric** made the judge stable. Temperature was a minor factor (tested by changing one thing at a time).
@@ -78,8 +79,28 @@ Calibration was measured before the judge was given the shop facts; it should be
 - **Pass rates are only comparable when the same judge version is used.**
 - **429 / rate limits:** per-minute limits can be retried; per-day limits cannot.
 
+## Release quality gate (pytest)
+One command decides whether a bot version may be released:
+
+```bash
+pytest -v                                  # tests bot v1
+$env:BOT_VERSION="v2"; pytest -v           # tests bot v2 (PowerShell)
+```
+
+| Gate | Blocks the release when |
+|---|---|
+| `test_every_case_ran` | any case could not run (API problem, reported separately from bot bugs) |
+| `test_no_critical_failures` | any answer scores 1 (wrong info that makes the customer act wrongly) |
+| `test_pass_rate` | fewer than 90% of answers pass |
+
+The full eval runs once (a pytest fixture) and all three gates share the results.
+Result for v1: **3 passed**.
+
+
+
 ## Known issues and limitations
-- **Borderline partial answers:** golden case D ("opens at 11 am", no closing time) gets 3 from the judge and 4 from humans. Possible fix: define "small detail" in the rubric.
+- **Borderline partial answers:** golden case D ("opens at 11 am", no closing time) has scored 3 or 4
+  depending on the judge version. Possible fix: define "small detail" in the rubric.
 - **Same model family:** Gemini judges Gemini, which risks self-preference bias. A judge from a different provider would be stronger.
 - **Small dataset:** 9 eval questions and 7 golden cases. Real suites use hundreds, often taken from real user questions.
 - **Single-turn only:** multi-turn conversations are not tested yet.
