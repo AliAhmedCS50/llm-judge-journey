@@ -97,6 +97,18 @@ The full eval runs once (a pytest fixture) and all three gates share the results
 Result for v1: **3 passed**.
 
 
+## CI: GitHub Actions
+The release gate runs on GitHub's servers from the **Actions** tab → **Release gate** → **Run workflow**,
+with the bot version chosen as an input. The API key is stored in GitHub Secrets. It is triggered manually
+because every run uses API quota.
+
+Result for v2 (run on GitHub Actions): **blocked**
+- `test_no_critical_failures` FAILED: Q5 wrong Pepperoni price (Rs 1,050), Q7 invented gluten-free options
+- `test_pass_rate` FAILED: 78% (7/9), below 90%
+
+Run-to-run variation: Q4 failed in an earlier local v2 run but passed on CI, while the critical-failure gate
+blocked v2 both times. Runs take longer on the free tier because of rate-limit retries.
+
 
 ## Known issues and limitations
 - **Borderline partial answers:** golden case D ("opens at 11 am", no closing time) has scored 3 or 4
