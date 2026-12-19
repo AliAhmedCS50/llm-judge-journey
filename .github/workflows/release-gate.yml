@@ -1,0 +1,28 @@
+name: Release gate
+
+on:
+  workflow_dispatch:            # manual button only (each run uses API quota)
+    inputs:
+      bot_version:
+        description: "Bot version to test"
+        required: true
+        default: "v1"
+        type: choice
+        options: [v1, v2]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Run release gate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+          JUDGE_MODEL: gemini-3.5-flash
+          BOT_VERSION: ${{ inputs.bot_version }}
+        run: pytest -v
